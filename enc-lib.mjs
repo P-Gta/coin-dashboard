@@ -46,3 +46,7 @@ export async function allStocks() {
   }
   return out;
 }
+// 다른 작업이 먼저 올린 커밋이 있으면 받아 와서(push 충돌 방지) — 작업 파일이 끝나면 commit·push 함
+export async function syncRepo() {
+  try { (await import('child_process')).execSync('git -c user.name=bot -c user.email=bot@users.noreply.github.com pull --rebase --autostash -q', { stdio: 'inherit' }); } catch (e) { console.error('git pull 실패', e.message); }
+}
