@@ -1,0 +1,27 @@
+name: debug
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > d.mjs <<'JS'
+          import fs from 'fs';
+          const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36','Referer':'https://m.stock.naver.com/'};
+          const U=['https://m.stock.naver.com/api/stocks/marketValue/KOSPI?page=1&pageSize=3',
+          'https://m.stock.naver.com/api/stock/005930/finance/annual',
+          'https://m.stock.naver.com/api/stock/005930/integration',
+          'https://m.stock.naver.com/api/stock/247540/finance/annual',
+          'https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A005930&cID=&MenuYn=Y&ReportGB=&NewMenuID=101&stkGb=701'];
+          let out='';
+          for(const u of U){try{const r=await fetch(u,{headers:UA});let t=await r.text();
+            if(u.includes('fnguide')){const i=t.indexOf('highlight_D_Y');out+=`\n=== ${u} ${r.status} len=${t.length} idx=${i}\n`+t.slice(i,i+9000).replace(/\s+/g,' ')+'\n--TARGET--'+(t.match(/목표주가[\s\S]{0,600}/)||[''])[0].replace(/\s+/g,' ');}
+            else out+=`\n=== ${u} ${r.status}\n`+t.slice(0,7000);}catch(e){out+=`\n=== ${u} ERR ${e.message}`}}
+          fs.writeFileSync('debug.txt',out);
+          JS
+          node d.mjs
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add debug.txt; git commit -m debug; git push
