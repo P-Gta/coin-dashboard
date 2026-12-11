@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>코인 대시보드</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111318"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f5f6f8;color:#111}
 .box{background:#fff;padding:28px 24px;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.08);width:min(320px,86vw)}
@@ -22,11 +23,13 @@ async function open_(pw,save){
   const html=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   try{save?localStorage.setItem('dashPw',pw):localStorage.removeItem('dashPw')}catch(e){}
   document.open();document.write(html);document.close();
+  if(!document.querySelector('link[rel=manifest]'))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111318"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">');
 }
 const f=document.getElementById('f'),m=document.getElementById('m'),btn=document.getElementById('b');
 f.onsubmit=async e=>{e.preventDefault();btn.disabled=true;m.style.color='#555';m.textContent='여는 중…';
   try{await open_(document.getElementById('p').value,document.getElementById('r').checked)}
   catch(err){m.style.color='#d33';m.textContent='비밀번호가 맞지 않아요';btn.disabled=false}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let sv=null;try{sv=localStorage.getItem('dashPw')}catch(e){}
 if(sv){m.style.color='#555';m.textContent='여는 중…';open_(sv,true).catch(()=>{try{localStorage.removeItem('dashPw')}catch(e){}m.textContent=''})}
 </script></body></html>
