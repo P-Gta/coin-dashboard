@@ -1,0 +1,24 @@
+
+=== 005930 highlight_D_Y status=200 len=1478 ms=3020 idx=-1
+
+
+=== 005930 highlight_B_Y status=200 len=1478 ms=3020 idx=-1
+
+
+=== 247540 highlight_D_Y status=200 len=1478 ms=332 idx=-1
+
+
+=== 247540 highlight_B_Y status=200 len=1478 ms=332 idx=-1
+
+
+=== 035420 highlight_D_Y status=200 len=1478 ms=342 idx=-1
+
+
+=== 035420 highlight_B_Y status=200 len=1478 ms=342 idx=-1
+
+
+=== 000660 highlight_D_Y status=200 len=1478 ms=335 idx=-1
+
+
+=== 000660 highlight_B_Y status=200 len=1478 ms=335 idx=-1
+
