@@ -10,17 +10,20 @@ jobs:
       - run: |
           cat > d.mjs <<'JS'
           import fs from 'fs';
-          const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36','Referer':'https://comp.fnguide.com/'};
+          const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'};
+          const T=s=>s.replace(/<th[^>]*>/g,'|TH ').replace(/<td[^>]*>/g,'|').replace(/<tr[^>]*>/g,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/[ \t\r]+/g,' ').replace(/\n\s*\n+/g,'\n');
           let out='';
-          for(const c of ['005930','247540','035420','000660']){
-            const u=`https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A${c}&cID=&MenuYn=Y&ReportGB=&NewMenuID=101&stkGb=701`;
-            try{const t0=Date.now();const r=await fetch(u,{headers:UA});const t=await r.text();
-              for(const id of ['highlight_D_Y','highlight_B_Y']){const i=t.indexOf('id="'+id+'"');
-                let s=i<0?'':t.slice(i,t.indexOf('</table>',i));
-                s=s.replace(/<th[^>]*>/g,'|TH ').replace(/<td[^>]*>/g,'|').replace(/<tr[^>]*>/g,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/[ \t]+/g,' ');
-                out+=`\n=== ${c} ${id} status=${r.status} len=${t.length} ms=${Date.now()-t0} idx=${i}\n${s.slice(0,6000)}\n`;}
-            }catch(e){out+=`\n=== ${c} ERR ${e.message}`}}
+          try{const r=await fetch('https://comp.fnguide.com/SVO2/ASP/SVD_Main.asp?pGB=1&gicode=A005930&cID=&MenuYn=Y&ReportGB=&NewMenuID=101&stkGb=701',{headers:UA,redirect:'manual'});out+=`=== fng ${r.status} loc=${r.headers.get('location')}\n${(await r.text()).slice(0,1500)}\n`;}catch(e){out+='fng ERR '+e.message}
+          for(const c of ['005930','247540']){
+           try{const u=`https://navercomp.wisereport.co.kr/v2/company/c1010001.aspx?cmp_cd=${c}`;const r=await fetch(u,{headers:UA});const t=await r.text();
+            const enc=(t.match(/encparam\s*:\s*'([^']+)'/)||[])[1], id=(t.match(/id\s*:\s*'([^']+)'/)||[])[1];
+            out+=`\n=== main ${c} ${r.status} len=${t.length} enc=${enc} id=${id}\n`;
+            const ck=(r.headers.get('set-cookie')||'').split(/,(?=[^;]+=)/).map(x=>x.split(';')[0]).join('; ');
+            for(const ft of [0]){const u2=`https://navercomp.wisereport.co.kr/v2/company/ajax/cF1001.aspx?cmp_cd=${c}&fin_typ=${ft}&freq_typ=Y&encparam=${enc}&id=${id}`;
+             const r2=await fetch(u2,{headers:{...UA,Referer:u,Cookie:ck}});const t2=await r2.text();out+=`--- cF1001 ft=${ft} ${r2.status} len=${t2.length}\n${T(t2).slice(0,5000)}\n`;}
+           }catch(e){out+=`\n${c} ERR ${e.message}`}}
           fs.writeFileSync('debug.txt',out);
+          
           JS
           node d.mjs
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
