@@ -1,0 +1,25 @@
+name: 불장단타왕 영상 갱신
+on:
+  schedule:
+    - cron: '23 * * * *'   # 1시간마다
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: youtube
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node youtube-update.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add youtube.enc.json
+          git diff --cached --quiet && exit 0
+          git commit -m "불장단타왕 영상 갱신"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done; exit 1
