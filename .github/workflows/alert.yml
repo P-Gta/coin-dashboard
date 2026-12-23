@@ -5,7 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: { group: alert, cancel-in-progress: false }
+concurrency:
+  group: alert
+  cancel-in-progress: false
 jobs:
   alert:
     runs-on: ubuntu-latest
@@ -13,9 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - uses: actions/cache/restore@v4
-        with: { path: alert-state.json, key: alert-state-${{ github.run_id }}, restore-keys: alert-state- }
+        with:
+          path: alert-state.json
+          key: alert-state-${{ github.run_id }}
+          restore-keys: alert-state-
       - run: node alert-check.mjs
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -23,4 +29,6 @@ jobs:
           ALERT_COINS: ${{ vars.ALERT_COINS }}
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: alert-state.json, key: alert-state-${{ github.run_id }} }
+        with:
+          path: alert-state.json
+          key: alert-state-${{ github.run_id }}
